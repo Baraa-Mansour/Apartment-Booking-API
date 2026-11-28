@@ -137,5 +137,35 @@ namespace API.Controllers
 
             return Ok(response);
         }
+
+        /// <summary>Gets paginated pending modification requests for the owner's approved bookings.</summary>
+        /// <param name="filterParams">Pagination options.</param>
+        /// <response code="200">A paginated list of pending modification requests was returned.</response>
+        /// <response code="400">The query parameters are invalid.</response>
+        /// <response code="403">The user is not an approved owner.</response>
+        /// <response code="404">The owner was not found.</response>
+        [HttpGet("owner/modification-requests")]
+        [ProducesResponseType(typeof(ApiResponse<PagedResponse<OwnerModificationRequestItem>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<PagedResponse<OwnerModificationRequestItem>>> GetOwnerModificationRequests(
+            [FromQuery] OwnerModificationRequestParams filterParams)
+        {
+            int ownerId = 2; // TEST!! : Need to be deleted
+
+            (List<OwnerModificationRequestItem> Items, int Count) items_total =
+                await _bookingService.GetOwnerModificationRequestsAsync(ownerId, filterParams);
+
+            var response = new PagedResponse<OwnerModificationRequestItem>
+            {
+                Items = items_total.Items,
+                TotalCount = items_total.Count,
+                Page = filterParams.Page,
+                PageSize = filterParams.PageSize
+            };
+
+            return Ok(response);
+        }
     }
 }

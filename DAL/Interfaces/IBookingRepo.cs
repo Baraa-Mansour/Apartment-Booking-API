@@ -16,5 +16,8 @@ namespace DAL.Interfaces
         public Task<(List<OwnerBookingRequestItem> Items, int Count)> GetOwnerRequestsWithCountAsync(
             int ownerId,
             OwnerBookingRequestParams filterParams);
+        public Task<(List<OwnerModificationRequestItem> Items, int Count)> GetOwnerModificationRequestsWithCountAsync(
+            int ownerId,
+            OwnerModificationRequestParams filterParams);
     }
 }

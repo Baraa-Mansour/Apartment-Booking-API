@@ -123,6 +123,19 @@ namespace BLL.Services
             return await _bookingRepo.GetOwnerRequestsWithCountAsync(ownerId, filterParams);
         }
 
+        public async Task<(List<OwnerModificationRequestItem> Items, int Count)> GetOwnerModificationRequestsAsync(
+            int ownerId,
+            OwnerModificationRequestParams filterParams)
+        {
+            User? owner = await _userRepo.GetUserByIdAsync(ownerId);
+            if (owner == null)
+                throw new NotFoundException("User Not Found");
+
+            ValidateOwnerForBookingRequests(owner);
+
+            return await _bookingRepo.GetOwnerModificationRequestsWithCountAsync(ownerId, filterParams);
+        }
+
         static private void ChangeBookingStatus(Booking booking, BookingStatus status)
         {
             booking.Status = status;

@@ -162,5 +162,52 @@ namespace DAL.Repos
 
             return (items, count);
         }
+
+        public async Task<(List<OwnerModificationRequestItem> Items, int Count)> GetOwnerModificationRequestsWithCountAsync(
+            int ownerId,
+            OwnerModificationRequestParams filterParams)
+        {
+            var query = _context.BookingModificationRequests
+                .AsNoTracking()
+                .Where(r => r.Status == BookingModificationRequestStatus.Pending)
+                .Where(r => r.Booking.Apartment.OwnerId == ownerId)
+                .Where(r => r.Booking.Status == BookingStatus.Approved);
+
+            int count = await query.CountAsync();
+
+            var items = await query
+                .Include(r => r.Booking)
+                    .ThenInclude(b => b.Apartment)
+                        .ThenInclude(a => a.ApartmentImages)
+                .Include(r => r.Booking.Tenant)
+                .OrderByDescending(r => r.CreatedAt)
+                .Skip((filterParams.Page - 1) * filterParams.PageSize)
+                .Take(filterParams.PageSize)
+                .Select(r => new OwnerModificationRequestItem
+                {
+                    RequestId = r.RequestId,
+                    BookingId = r.BookingId,
+                    ApartmentId = r.Booking.ApartmentId,
+                    ApartmentTitle = r.Booking.Apartment.Title,
+                    TenantId = r.Booking.TenantId,
+                    TenantName = $"{r.Booking.Tenant.FirstName} {r.Booking.Tenant.LastName}",
+                    TenantPhone = r.Booking.Tenant.Phone,
+                    CurrentStartDate = r.Booking.StartDate,
+                    CurrentEndDate = r.Booking.EndDate,
+                    CurrentTotalPrice = r.Booking.TotalPrice,
+                    NewStartDate = r.NewStartDate,
+                    NewEndDate = r.NewEndDate,
+                    NewTotalPrice = r.NewTotalPrice,
+                    Status = r.Status,
+                    CreatedAt = r.CreatedAt,
+                    CoverImageUrl = r.Booking.Apartment.ApartmentImages
+                        .Where(i => i.IsCover)
+                        .Select(i => i.Path)
+                        .FirstOrDefault()
+                })
+                .ToListAsync();
+
+            return (items, count);
+        }
     }
 }
