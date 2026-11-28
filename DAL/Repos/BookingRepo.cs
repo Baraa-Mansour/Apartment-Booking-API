@@ -209,5 +209,18 @@ namespace DAL.Repos
 
             return (items, count);
         }
+
+        public async Task<BookingModificationRequest?> GetModificationRequestByIdAsync(int requestId)
+        {
+            return await _context.BookingModificationRequests
+                .Include(r => r.Booking)
+                    .ThenInclude(b => b.Apartment)
+                .FirstOrDefaultAsync(r => r.RequestId == requestId);
+        }
+
+        public async Task UpdateBookingModificationRequestAsync(BookingModificationRequest request)
+        {
+            await _context.SaveChangesAsync();
+        }
     }
 }

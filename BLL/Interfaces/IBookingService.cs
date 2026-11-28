@@ -18,5 +18,6 @@ namespace BLL.Interfaces
         public Task<(List<OwnerModificationRequestItem> Items, int Count)> GetOwnerModificationRequestsAsync(
             int ownerId,
             OwnerModificationRequestParams filterParams);
+        public Task RejectBookingModificationRequestAsync(int requestId, int ownerId);
     }
 }

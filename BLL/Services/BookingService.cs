@@ -158,10 +158,34 @@ namespace BLL.Services
             await _bookingRepo.UpdateBookingAsync(booking);
         }
 
+        public async Task RejectBookingModificationRequestAsync(int requestId, int ownerId)
+        {
+            User? owner = await _userRepo.GetUserByIdAsync(ownerId);
+            if (owner == null)
+                throw new NotFoundException("User Not Found");
+            ValidateOwnerForBookingRequests(owner);
+
+            BookingModificationRequest? request = await _bookingRepo.GetModificationRequestByIdAsync(requestId);
+            if (request == null)
+                throw new NotFoundException("Booking Modification Request Not Found");
+
+            ValidateModificationRequestOwnership(request, ownerId);
+            ValidateModificationRequestToReject(request);
+
+            ChangeModificationRequestStatus(
+                request,
+                BookingModificationRequestStatus.Rejected);
+            await _bookingRepo.UpdateBookingModificationRequestAsync(request);
+        }
+
         static private void ChangeBookingStatus(Booking booking, BookingStatus status)
         {
             booking.Status = status;
             booking.UpdatedAt = DateTime.UtcNow;
+        }
+        static private void ChangeModificationRequestStatus(BookingModificationRequest request, BookingModificationRequestStatus status)
+        {
+            request.Status = status;
         }
         static private void ValidateBookingToCancel(Booking booking)
         {
@@ -320,6 +344,16 @@ namespace BLL.Services
         {
             if (booking.Status != BookingStatus.Pending)
                 throw new ConflictException("Only Pending Booking Can Be Rejected");
+        }
+        static private void ValidateModificationRequestOwnership(BookingModificationRequest request, int ownerId)
+        {
+            if (request.Booking.Apartment.OwnerId != ownerId)
+                throw new ForbiddenException("This is not your apartment booking modification request");
+        }
+        static private void ValidateModificationRequestToReject(BookingModificationRequest request)
+        {
+            if (request.Status != BookingModificationRequestStatus.Pending)
+                throw new ConflictException("Only Pending Booking Modification Request Can Be Rejected");
         }
     }
 }
