@@ -20,5 +20,6 @@ namespace BLL.Interfaces
             int ownerId,
             OwnerModificationRequestParams filterParams);
         public Task RejectBookingModificationRequestAsync(int requestId, int ownerId);
+        public Task ApproveBookingModificationRequestAsync(int requestId, int ownerId);
     }
 }

@@ -227,5 +227,25 @@ namespace API.Controllers
 
             return NoContent();
         }
+
+        /// <summary>Approves a pending booking modification request for the owner's apartment.</summary>
+        /// <param name="requestId">The ID of the modification request to approve.</param>
+        /// <response code="204">The modification request was approved successfully.</response>
+        /// <response code="403">The user is not an approved owner of the apartment.</response>
+        /// <response code="404">The owner or modification request was not found.</response>
+        /// <response code="409">The modification request cannot be approved or conflicts with an existing approved booking.</response>
+        [HttpPatch("modification-requests/{requestId:int}/approve")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
+        public async Task<ActionResult> ApproveBookingModificationRequest([FromRoute] int requestId)
+        {
+            int ownerId = 2; // TEST!! : Need to be deleted
+
+            await _bookingService.ApproveBookingModificationRequestAsync(requestId, ownerId);
+
+            return NoContent();
+        }
     }
 }
