@@ -285,5 +285,15 @@ namespace DAL.Repos
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(r => r.Status, BookingModificationRequestStatus.Rejected));
         }
+
+        public async Task RejectPendingModificationRequestsAsync(int bookingId)
+        {
+            await _context.BookingModificationRequests
+                .Where(r =>
+                    r.BookingId == bookingId &&
+                    r.Status == BookingModificationRequestStatus.Pending)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(r => r.Status, BookingModificationRequestStatus.Rejected));
+        }
     }
 }

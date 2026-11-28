@@ -57,7 +57,19 @@ namespace BLL.Services
             ValidateUserToCancelBook(user);
             ChangeBookingStatus(booking, BookingStatus.Cancelled);
 
-            await _bookingRepo.UpdateBookingAsync(booking);
+            await _bookingRepo.BeginTransactionAsync();
+
+            try
+            {
+                await _bookingRepo.UpdateBookingAsync(booking);
+                await _bookingRepo.RejectPendingModificationRequestsAsync(booking.BookingId);
+                await _bookingRepo.CommitTransactionAsync();
+            }
+            catch
+            {
+                await _bookingRepo.RollbackTransactionAsync();
+                throw;
+            }
         }
 
         public async Task<(List<TenantBookingHistoryItem> Items, int Count)> GetTenantHistoryAsync(
