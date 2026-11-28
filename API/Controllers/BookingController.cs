@@ -167,5 +167,25 @@ namespace API.Controllers
 
             return Ok(response);
         }
+
+        /// <summary>Rejects a pending booking request for the owner's apartment.</summary>
+        /// <param name="bookingId">The ID of the booking to reject.</param>
+        /// <response code="204">The booking was rejected successfully.</response>
+        /// <response code="403">The user is not an approved owner of the apartment.</response>
+        /// <response code="404">The owner, booking, or apartment was not found.</response>
+        /// <response code="409">The booking cannot be rejected in its current state.</response>
+        [HttpPatch("{bookingId:int}/reject")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
+        public async Task<ActionResult> RejectBooking([FromRoute] int bookingId)
+        {
+            int ownerId = 2; // TEST!! : Need to be deleted
+
+            await _bookingService.RejectBookingAsync(bookingId, ownerId);
+
+            return NoContent();
+        }
     }
 }

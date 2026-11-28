@@ -136,6 +136,28 @@ namespace BLL.Services
             return await _bookingRepo.GetOwnerModificationRequestsWithCountAsync(ownerId, filterParams);
         }
 
+        public async Task RejectBookingAsync(int bookingId, int ownerId)
+        {
+            User? owner = await _userRepo.GetUserByIdAsync(ownerId);
+            if (owner == null)
+                throw new NotFoundException("User Not Found");
+            ValidateOwnerForBookingRequests(owner);
+
+            Booking? booking = await _bookingRepo.GetByIdAsync(bookingId);
+            if (booking == null)
+                throw new NotFoundException("Booking Not Found");
+
+            Apartment? apartment = await _apartmentRepo.GetByIdAsync(booking.ApartmentId);
+            if (apartment == null)
+                throw new NotFoundException("Apartment Not Found");
+
+            ValidateBookingOwnershipByOwner(booking, apartment, ownerId);
+            ValidateBookingToReject(booking);
+
+            ChangeBookingStatus(booking, BookingStatus.Rejected);
+            await _bookingRepo.UpdateBookingAsync(booking);
+        }
+
         static private void ChangeBookingStatus(Booking booking, BookingStatus status)
         {
             booking.Status = status;
@@ -227,6 +249,14 @@ namespace BLL.Services
             if (booking.TenantId != userId)
                 throw new ForbiddenException("This is not your booking");
         }
+        static private void ValidateBookingOwnershipByOwner(Booking booking, Apartment apartment, int ownerId)
+        {
+            if(booking.ApartmentId != apartment.ApartmentId)
+                throw new ForbiddenException("This is not your apartment booking");
+
+            if (apartment.OwnerId != ownerId)
+                throw new ForbiddenException("This is not your apartment booking");
+        }
         static private void ValidateBookingApproved(Booking booking)
         {
             if (booking.Status != BookingStatus.Approved)
@@ -285,6 +315,11 @@ namespace BLL.Services
                 throw new ForbiddenException("Only Approved User Can View Booking Requests");
             if (owner.Role != UserRoles.Owner)
                 throw new ForbiddenException("Only Owner Can View Booking Requests");
+        }
+        static private void ValidateBookingToReject(Booking booking)
+        {
+            if (booking.Status != BookingStatus.Pending)
+                throw new ConflictException("Only Pending Booking Can Be Rejected");
         }
     }
 }
