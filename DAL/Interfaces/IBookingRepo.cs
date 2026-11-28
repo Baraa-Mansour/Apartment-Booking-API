@@ -13,5 +13,8 @@ namespace DAL.Interfaces
         public Task<bool> HasPendingModificationRequestAsync(int bookingId);
         public Task<bool> IsApprovedApartmentBookingInDateExcludingBookingAsync(int apartmentId, int bookingId, DateOnly startDate, DateOnly endDate);
         public Task AddBookingModificationRequestAsync(BookingModificationRequest request);
+        public Task<(List<OwnerBookingRequestItem> Items, int Count)> GetOwnerRequestsWithCountAsync(
+            int ownerId,
+            OwnerBookingRequestParams filterParams);
     }
 }

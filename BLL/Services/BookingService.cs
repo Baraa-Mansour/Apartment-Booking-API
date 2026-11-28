@@ -110,6 +110,19 @@ namespace BLL.Services
             await _bookingRepo.AddBookingModificationRequestAsync(modificationRequest);
         }
 
+        public async Task<(List<OwnerBookingRequestItem> Items, int Count)> GetOwnerRequestsAsync(
+            int ownerId,
+            OwnerBookingRequestParams filterParams)
+        {
+            User? owner = await _userRepo.GetUserByIdAsync(ownerId);
+            if (owner == null)
+                throw new NotFoundException("User Not Found");
+
+            ValidateOwnerForBookingRequests(owner);
+
+            return await _bookingRepo.GetOwnerRequestsWithCountAsync(ownerId, filterParams);
+        }
+
         static private void ChangeBookingStatus(Booking booking, BookingStatus status)
         {
             booking.Status = status;
@@ -250,6 +263,15 @@ namespace BLL.Services
                 throw new InvalidOperationException("New Start Date Should be In Future");
             if (request.NewEndDate is null || request.NewEndDate <= request.NewStartDate)
                 throw new InvalidOperationException("New End Date Should Be Greater/Equal New Start Date");
+        }
+        static private void ValidateOwnerForBookingRequests(User owner)
+        {
+            if (owner.DeletedAt is not null)
+                throw new NotFoundException("User Not Found");
+            if (owner.Status != UserStatus.Approved)
+                throw new ForbiddenException("Only Approved User Can View Booking Requests");
+            if (owner.Role != UserRoles.Owner)
+                throw new ForbiddenException("Only Owner Can View Booking Requests");
         }
     }
 }

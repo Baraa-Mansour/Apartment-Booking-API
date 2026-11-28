@@ -11,5 +11,8 @@ namespace BLL.Interfaces
             int tenantId,
             TenantBookingHistoryParams filterParams);
         public Task CreateBookingModificationRequestAsync(int userId, int bookingId, CreateBookingModificationRequest request);
+        public Task<(List<OwnerBookingRequestItem> Items, int Count)> GetOwnerRequestsAsync(
+            int ownerId,
+            OwnerBookingRequestParams filterParams);
     }
 }

@@ -120,5 +120,47 @@ namespace DAL.Repos
             await _context.BookingModificationRequests.AddAsync(request);
             await _context.SaveChangesAsync();
         }
+
+        public async Task<(List<OwnerBookingRequestItem> Items, int Count)> GetOwnerRequestsWithCountAsync(
+            int ownerId,
+            OwnerBookingRequestParams filterParams)
+        {
+            var query = _context.Bookings
+                .AsNoTracking()
+                .Where(b => b.Apartment.OwnerId == ownerId)
+                .Where(b => b.Status == BookingStatus.Pending);
+
+
+            int count = await query.CountAsync();
+
+            var items = await query
+                .Include(b => b.Apartment.ApartmentImages)
+                .Include(b => b.Tenant)
+                .OrderByDescending(b => b.CreatedAt)
+                .Skip((filterParams.Page - 1) * filterParams.PageSize)
+                .Take(filterParams.PageSize)
+                .Select(b => new OwnerBookingRequestItem
+                {
+                    BookingId = b.BookingId,
+                    ApartmentId = b.ApartmentId,
+                    ApartmentTitle = b.Apartment.Title,
+                    TenantId = b.TenantId,
+                    TenantName = $"{b.Tenant.FirstName} {b.Tenant.LastName}",
+                    TenantPhone = b.Tenant.Phone,
+                    TotalPrice = b.TotalPrice,
+                    StartDate = b.StartDate,
+                    EndDate = b.EndDate,
+                    Status = b.Status,
+                    CreatedAt = b.CreatedAt,
+                    UpdatedAt = b.UpdatedAt,
+                    CoverImageUrl = b.Apartment.ApartmentImages
+                        .Where(i => i.IsCover)
+                        .Select(i => i.Path)
+                        .FirstOrDefault()
+                })
+                .ToListAsync();
+
+            return (items, count);
+        }
     }
 }

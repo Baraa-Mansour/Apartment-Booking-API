@@ -41,7 +41,7 @@ namespace API.Controllers
                 PageSize = filterParams.PageSize
             };
 
-            return Ok(ApiResponse<PagedResponse<TenantBookingHistoryItem>>.Ok(response));
+            return Ok(response);
         }
 
         /// <summary>Creates a booking for the tenant.</summary>
@@ -106,6 +106,36 @@ namespace API.Controllers
             await _bookingService.CreateBookingModificationRequestAsync(userId, bookingId, request);
 
             return NoContent();
+        }
+
+        /// <summary>Gets paginated booking requests for the owner's apartments.</summary>
+        /// <param name="filterParams">Pagination and booking status filtering options.</param>
+        /// <response code="200">A paginated list of booking requests was returned.</response>
+        /// <response code="400">The query parameters are invalid.</response>
+        /// <response code="403">The user is not an approved owner.</response>
+        /// <response code="404">The owner was not found.</response>
+        [HttpGet("owner/requests")]
+        [ProducesResponseType(typeof(ApiResponse<PagedResponse<OwnerBookingRequestItem>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<PagedResponse<OwnerBookingRequestItem>>> GetOwnerRequests(
+            [FromQuery] OwnerBookingRequestParams filterParams)
+        {
+            int ownerId = 2; // TEST!! : Need to be deleted
+
+            (List<OwnerBookingRequestItem> Items, int Count) items_total =
+                await _bookingService.GetOwnerRequestsAsync(ownerId, filterParams);
+
+            var response = new PagedResponse<OwnerBookingRequestItem>
+            {
+                Items = items_total.Items,
+                TotalCount = items_total.Count,
+                Page = filterParams.Page,
+                PageSize = filterParams.PageSize
+            };
+
+            return Ok(response);
         }
     }
 }
