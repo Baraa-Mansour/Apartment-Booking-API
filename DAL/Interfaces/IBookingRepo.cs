@@ -10,6 +10,11 @@ namespace DAL.Interfaces
         public Task<(List<TenantBookingHistoryItem> Items, int Count)> GetTenantHistoryWithCountAsync(int tenantId, TenantBookingHistoryParams filterParams);
         public Task AddBookingAsync(Booking booking);
         public Task UpdateBookingAsync(Booking booking);
+        public Task RejectPendingOverlappingBookingsAsync(int apartmentId, int excludedBookingId, DateOnly startDate, DateOnly endDate);
+        public Task RejectPendingOverlappingModificationRequestsAsync(int apartmentId, DateOnly startDate, DateOnly endDate);
+        public Task BeginTransactionAsync();
+        public Task CommitTransactionAsync();
+        public Task RollbackTransactionAsync();
         public Task<bool> HasPendingModificationRequestAsync(int bookingId);
         public Task<bool> IsApprovedApartmentBookingInDateExcludingBookingAsync(int apartmentId, int bookingId, DateOnly startDate, DateOnly endDate);
         public Task AddBookingModificationRequestAsync(BookingModificationRequest request);

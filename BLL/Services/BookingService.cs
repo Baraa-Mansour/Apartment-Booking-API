@@ -178,6 +178,61 @@ namespace BLL.Services
             await _bookingRepo.UpdateBookingModificationRequestAsync(request);
         }
 
+        public async Task ApproveBookingAsync(int bookingId, int ownerId)
+        {
+            User? owner = await _userRepo.GetUserByIdAsync(ownerId);
+            if (owner == null)
+                throw new NotFoundException("User Not Found");
+            ValidateOwnerForBookingRequests(owner);
+
+            Booking? booking = await _bookingRepo.GetByIdAsync(bookingId);
+            if (booking == null)
+                throw new NotFoundException("Booking Not Found");
+
+            Apartment? apartment = await _apartmentRepo.GetByIdAsync(booking.ApartmentId);
+            if (apartment == null)
+                throw new NotFoundException("Apartment Not Found");
+
+            ValidateBookingOwnershipByOwner(booking, apartment, ownerId);
+            ValidateApartmentToApprove(apartment);
+            ValidateBookingToApprove(booking);
+
+            if (await _bookingRepo.IsApprovedApartmentBookingInDateExcludingBookingAsync(
+                booking.ApartmentId,
+                booking.BookingId,
+                booking.StartDate,
+                booking.EndDate))
+                throw new ConflictException("Apartment Is Already Booked In This Date");
+
+            ChangeBookingStatus(booking, BookingStatus.Approved);
+
+            await _bookingRepo.BeginTransactionAsync();
+
+            try
+            {
+                await _bookingRepo.UpdateBookingAsync(booking);
+
+                await _bookingRepo.RejectPendingOverlappingBookingsAsync(
+                    booking.ApartmentId,
+                    booking.BookingId,
+                    booking.StartDate,
+                    booking.EndDate);
+
+                await _bookingRepo.RejectPendingOverlappingModificationRequestsAsync(
+                    booking.ApartmentId,
+                    booking.StartDate,
+                    booking.EndDate);
+
+                await _bookingRepo.CommitTransactionAsync();
+            }
+            catch
+            { 
+                await _bookingRepo.RollbackTransactionAsync();
+
+                throw;
+            }
+        }
+
         static private void ChangeBookingStatus(Booking booking, BookingStatus status)
         {
             booking.Status = status;
@@ -354,6 +409,22 @@ namespace BLL.Services
         {
             if (request.Status != BookingModificationRequestStatus.Pending)
                 throw new ConflictException("Only Pending Booking Modification Request Can Be Rejected");
+        }
+        static private void ValidateBookingToApprove(Booking booking)
+        {
+            if (booking.Status != BookingStatus.Pending)
+                throw new ConflictException("Only Pending Booking Can Be Approved");
+            if (booking.StartDate <= DateOnly.FromDateTime(DateTime.UtcNow))
+                throw new InvalidOperationException("Cannot Approve A Past Or Current Booking");
+            if (booking.EndDate <= booking.StartDate)
+                throw new InvalidOperationException("Booking End Date Must Be After Start Date");
+        }
+        static private void ValidateApartmentToApprove(Apartment apartment)
+        {
+            if (apartment.DeletedAt is not null)
+                throw new NotFoundException("Apartment Not Found");
+            if (!apartment.IsActive)
+                throw new InvalidOperationException("Apartment Not Active");
         }
     }
 }

@@ -4,6 +4,7 @@ using DAL.Data;
 using DAL.Interfaces;
 using DAL.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 
 namespace DAL.Repos
@@ -11,6 +12,7 @@ namespace DAL.Repos
     public class BookingRepo : IBookingRepo
     {
         private readonly ApartmentBookingContext _context;
+        private IDbContextTransaction? _transaction;
 
         public BookingRepo(ApartmentBookingContext context)
         {
@@ -221,6 +223,67 @@ namespace DAL.Repos
         public async Task UpdateBookingModificationRequestAsync(BookingModificationRequest request)
         {
             await _context.SaveChangesAsync();
+        }
+
+        public async Task BeginTransactionAsync()
+        {
+            if (_transaction != null)
+                throw new InvalidOperationException("A transaction is already active");
+
+            _transaction = await _context.Database.BeginTransactionAsync();
+        }
+
+        public async Task CommitTransactionAsync()
+        {
+            if (_transaction == null)
+                throw new InvalidOperationException("No active transaction");
+
+            await _transaction.CommitAsync();
+            await _transaction.DisposeAsync();
+            _transaction = null;
+        }
+
+        public async Task RollbackTransactionAsync()
+        {
+            if (_transaction == null)
+                throw new InvalidOperationException("No active transaction");
+
+            await _transaction.RollbackAsync();
+            await _transaction.DisposeAsync();
+            _transaction = null;
+        }
+
+        public async Task RejectPendingOverlappingBookingsAsync(
+            int apartmentId,
+            int excludedBookingId,
+            DateOnly startDate,
+            DateOnly endDate)
+        {
+            await _context.Bookings
+                .Where(b =>
+                    b.BookingId != excludedBookingId &&
+                    b.ApartmentId == apartmentId &&
+                    b.Status == BookingStatus.Pending &&
+                    b.StartDate <= endDate &&
+                    b.EndDate >= startDate)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(b => b.Status, BookingStatus.Rejected)
+                    .SetProperty(b => b.UpdatedAt, DateTime.UtcNow));
+        }
+
+        public async Task RejectPendingOverlappingModificationRequestsAsync(
+            int apartmentId,
+            DateOnly startDate,
+            DateOnly endDate)
+        {
+            await _context.BookingModificationRequests
+                .Where(r =>
+                    r.Status == BookingModificationRequestStatus.Pending &&
+                    r.Booking.ApartmentId == apartmentId &&
+                    r.NewStartDate <= endDate &&
+                    r.NewEndDate >= startDate)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(r => r.Status, BookingModificationRequestStatus.Rejected));
         }
     }
 }
