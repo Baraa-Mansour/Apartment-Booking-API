@@ -40,6 +40,7 @@ builder.Services.AddDbContext<ApartmentBookingContext>(options =>
 
 builder.Services.AddScoped<IUserRepo, UserRepo>();
 builder.Services.AddScoped<IRefreshTokenRepo, RefreshTokenRepo>();
+builder.Services.AddScoped<IDeviceTokenRepo, DeviceTokenRepo>();
 builder.Services.AddScoped<IApartmentRepo, ApartmentRepo>();
 builder.Services.AddScoped<IBookingRepo, BookingRepo>();
 builder.Services.AddScoped<IReviewRepo, ReviewRepo>();

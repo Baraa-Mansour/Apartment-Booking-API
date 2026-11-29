@@ -13,16 +13,18 @@ namespace BLL.Services
     {
         private readonly IUserRepo _userRepo;
         private readonly IRefreshTokenRepo _refreshTokenRepo;
+        private readonly IDeviceTokenRepo _deviceTokenRepo;
         private readonly ITokenService _tokenService;
         private readonly JwtSettings _jwtSettings;
 
         public AuthService(IUserRepo userRepo, ITokenService tokenService, JwtSettings jwtSettings,
-            IRefreshTokenRepo refreshTokenRepo)
+            IRefreshTokenRepo refreshTokenRepo, IDeviceTokenRepo deviceTokenRepo)
         {
             _userRepo = userRepo;
             _tokenService = tokenService;
             _jwtSettings = jwtSettings;
             _refreshTokenRepo = refreshTokenRepo;
+            _deviceTokenRepo = deviceTokenRepo;
         }
 
 
@@ -89,7 +91,24 @@ namespace BLL.Services
             };
 
             RefreshToken refreshToken = CreateRefreshToken(response.RefreshToken, user.UserId);
-            await _refreshTokenRepo.AddRefreshTokenAsync(refreshToken);
+            DeviceToken deviceToken = CreateDeviceToken(request.FcmToken, user.UserId);
+
+            await _refreshTokenRepo.BeginTransactionAsync();
+
+            try
+            {
+                await _refreshTokenRepo.RevokeAllRefreshTokensAsync(user.UserId);
+                await _deviceTokenRepo.DeleteAllDeviceTokensAsync(user.UserId);
+                await _refreshTokenRepo.AddRefreshTokenAsync(refreshToken);
+                await _deviceTokenRepo.AddDeviceTokenAsync(deviceToken);
+
+                await _refreshTokenRepo.CommitTransactionAsync();
+            }
+            catch
+            {
+                await _refreshTokenRepo.RollbackTransactionAsync();
+                throw;
+            }
 
             return response;
         }
@@ -102,6 +121,18 @@ namespace BLL.Services
                 TokenHash = BCrypt.Net.BCrypt.HashPassword(refreshToken),
                 CreatedAt = currentDateTime,
                 ExpiresAt = currentDateTime.AddDays(_jwtSettings.RefreshTokenExpirationDays)
+            };
+
+            return token;
+        }
+        private DeviceToken CreateDeviceToken(string fcmToken, int userId)
+        {
+            DateTime currentDateTime = DateTime.UtcNow;
+            DeviceToken token = new DeviceToken()
+            {
+                UserId = userId,
+                FcmToken = fcmToken,
+                CreatedAt = currentDateTime
             };
 
             return token;
