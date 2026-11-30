@@ -24,7 +24,9 @@ var firebaseServiceAccountPath = builder.Configuration["Firebase:CredentialPath"
 
 FirebaseApp.Create(new AppOptions
 {
-    Credential = CredentialFactory.FromFile<GoogleCredential>(firebaseServiceAccountPath)
+    Credential = CredentialFactory
+        .FromFile<ServiceAccountCredential>(firebaseServiceAccountPath)
+        .ToGoogleCredential(),
 });
 
 
@@ -132,6 +134,9 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(o =>
 
 builder.Services.AddControllers().AddJsonOptions(o =>
     o.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull);
+
+if(builder.Environment.IsDevelopment())
+    builder.Services.AddScoped<INotificationService, FakeNotificationService>();
 
 var app = builder.Build();
 
