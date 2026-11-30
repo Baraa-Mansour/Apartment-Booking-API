@@ -7,6 +7,8 @@ using Contracts.Configs;
 using DAL.Data;
 using DAL.Interfaces;
 using DAL.Repos;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +18,14 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var firebaseServiceAccountPath = builder.Configuration["Firebase:CredentialPath"]
+        ?? throw new InvalidOperationException("Firebase:CredentialPath is not configured.");
+
+FirebaseApp.Create(new AppOptions
+{
+    Credential = CredentialFactory.FromFile<GoogleCredential>(firebaseServiceAccountPath)
+});
 
 
 builder.Services.AddControllers();
