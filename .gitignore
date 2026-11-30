@@ -103,6 +103,7 @@ desktop.ini
 *.key
 *.pem
 !appsettings.example.json
+firebase-service-account.json
 
 ## Misc
 *.orig
