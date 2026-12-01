@@ -7,8 +7,8 @@ namespace API.Controllers
     [ApiController]
     public class Test : ControllerBase
     {
-        private readonly INotificationService _notificationService;
-        public Test(INotificationService notificationService)
+        private readonly INotificationSender _notificationService;
+        public Test(INotificationSender notificationService)
         {
             _notificationService = notificationService;
         }

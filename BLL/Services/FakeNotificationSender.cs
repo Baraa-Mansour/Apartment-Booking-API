@@ -5,11 +5,11 @@ using Microsoft.Extensions.Logging;
 
 namespace BLL.Services
 {
-    public class FakeNotificationService : INotificationService
+    public class FakeNotificationSender : INotificationSender
     {
-        private readonly ILogger<FakeNotificationService> _logger;
+        private readonly ILogger<FakeNotificationSender> _logger;
 
-        public FakeNotificationService(ILogger<FakeNotificationService> logger)
+        public FakeNotificationSender(ILogger<FakeNotificationSender> logger)
         {
             _logger = logger;
         }

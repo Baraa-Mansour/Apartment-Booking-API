@@ -136,7 +136,7 @@ builder.Services.AddControllers().AddJsonOptions(o =>
     o.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull);
 
 if(builder.Environment.IsDevelopment())
-    builder.Services.AddScoped<INotificationService, FakeNotificationService>();
+    builder.Services.AddScoped<INotificationSender, FakeNotificationSender>();
 
 var app = builder.Build();
 
