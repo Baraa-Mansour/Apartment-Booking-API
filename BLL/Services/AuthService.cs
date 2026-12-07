@@ -15,16 +15,18 @@ namespace BLL.Services
         private readonly IRefreshTokenRepo _refreshTokenRepo;
         private readonly IDeviceTokenRepo _deviceTokenRepo;
         private readonly ITokenService _tokenService;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly JwtSettings _jwtSettings;
 
         public AuthService(IUserRepo userRepo, ITokenService tokenService, JwtSettings jwtSettings,
-            IRefreshTokenRepo refreshTokenRepo, IDeviceTokenRepo deviceTokenRepo)
+            IRefreshTokenRepo refreshTokenRepo, IDeviceTokenRepo deviceTokenRepo, IUnitOfWork unitOfWork)
         {
             _userRepo = userRepo;
             _tokenService = tokenService;
             _jwtSettings = jwtSettings;
             _refreshTokenRepo = refreshTokenRepo;
             _deviceTokenRepo = deviceTokenRepo;
+            _unitOfWork = unitOfWork;
         }
 
 
@@ -93,7 +95,7 @@ namespace BLL.Services
             RefreshToken refreshToken = CreateRefreshToken(response.RefreshToken, user.UserId);
             DeviceToken deviceToken = CreateDeviceToken(request.FcmToken, user.UserId);
 
-            await _refreshTokenRepo.BeginTransactionAsync();
+            await _unitOfWork.BeginTransactionAsync();
 
             try
             {
@@ -102,11 +104,11 @@ namespace BLL.Services
                 await _refreshTokenRepo.AddRefreshTokenAsync(refreshToken);
                 await _deviceTokenRepo.AddDeviceTokenAsync(deviceToken);
 
-                await _refreshTokenRepo.CommitTransactionAsync();
+                await _unitOfWork.CommitTransactionAsync();
             }
             catch
             {
-                await _refreshTokenRepo.RollbackTransactionAsync();
+                await _unitOfWork.RollbackTransactionAsync();
                 throw;
             }
 

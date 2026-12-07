@@ -7,8 +7,5 @@ namespace DAL.Interfaces
     {
         public Task AddRefreshTokenAsync(RefreshToken token);
         public Task RevokeAllRefreshTokensAsync(int userId);
-        public Task BeginTransactionAsync();
-        public Task CommitTransactionAsync();
-        public Task RollbackTransactionAsync();
     }
 }

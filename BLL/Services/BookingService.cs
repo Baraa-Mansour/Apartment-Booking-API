@@ -13,12 +13,15 @@ namespace BLL.Services
         private readonly IBookingRepo _bookingRepo;
         private readonly IApartmentRepo _apartmentRepo;
         private readonly IUserRepo _userRepo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public BookingService(IBookingRepo bookingRepo, IApartmentRepo apartmentRepo, IUserRepo userRepo)
+        public BookingService(IBookingRepo bookingRepo, IApartmentRepo apartmentRepo, IUserRepo userRepo,
+            IUnitOfWork unitOfWork)
         {
             _bookingRepo = bookingRepo;
             _apartmentRepo = apartmentRepo;
             _userRepo = userRepo;
+            _unitOfWork = unitOfWork;
         }
 
 
@@ -57,17 +60,17 @@ namespace BLL.Services
             ValidateUserToCancelBook(user);
             ChangeBookingStatus(booking, BookingStatus.Cancelled);
 
-            await _bookingRepo.BeginTransactionAsync();
+            await _unitOfWork.BeginTransactionAsync();
 
             try
             {
                 await _bookingRepo.UpdateBookingAsync(booking);
                 await _bookingRepo.RejectPendingModificationRequestsAsync(booking.BookingId);
-                await _bookingRepo.CommitTransactionAsync();
+                await _unitOfWork.CommitTransactionAsync();
             }
             catch
             {
-                await _bookingRepo.RollbackTransactionAsync();
+                await _unitOfWork.RollbackTransactionAsync();
                 throw;
             }
         }
@@ -218,7 +221,7 @@ namespace BLL.Services
 
             ChangeBookingStatus(booking, BookingStatus.Approved);
 
-            await _bookingRepo.BeginTransactionAsync();
+            await _unitOfWork.BeginTransactionAsync();
 
             try
             {
@@ -235,11 +238,11 @@ namespace BLL.Services
                     booking.StartDate,
                     booking.EndDate);
 
-                await _bookingRepo.CommitTransactionAsync();
+                await _unitOfWork.CommitTransactionAsync();
             }
             catch
             { 
-                await _bookingRepo.RollbackTransactionAsync();
+                await _unitOfWork.RollbackTransactionAsync();
 
                 throw;
             }
@@ -276,7 +279,7 @@ namespace BLL.Services
                 request,
                 BookingModificationRequestStatus.Approved);
 
-            await _bookingRepo.BeginTransactionAsync();
+            await _unitOfWork.BeginTransactionAsync();
 
             try
             {
@@ -294,11 +297,11 @@ namespace BLL.Services
                     booking.StartDate,
                     booking.EndDate);
 
-                await _bookingRepo.CommitTransactionAsync();
+                await _unitOfWork.CommitTransactionAsync();
             }
             catch
             {
-                await _bookingRepo.RollbackTransactionAsync();
+                await _unitOfWork.RollbackTransactionAsync();
                 throw;
             }
         }
