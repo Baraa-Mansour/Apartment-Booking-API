@@ -25,5 +25,7 @@ namespace BLL.Interfaces
         public Task CompleteApprovedBookingsAsync(DateOnly currentDate);
         public Task RejectOldPendingBookingsAsync();
         public Task RejectOldPendingBookingsAsync(DateOnly currentDate);
+        public Task RejectOldPendingModificationRequestsAsync();
+        public Task RejectOldPendingModificationRequestsAsync(DateOnly currentDate);
     }
 }
