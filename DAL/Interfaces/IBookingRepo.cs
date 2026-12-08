@@ -30,5 +30,7 @@ namespace DAL.Interfaces
         public Task RejectOldPendingBookingsAsync(DateOnly currentDate);
         public Task RejectOldPendingModificationRequestsAsync();
         public Task RejectOldPendingModificationRequestsAsync(DateOnly currentDate);
+        public Task RejectModificationRequestsForStartedBookingsAsync();
+        public Task RejectModificationRequestsForStartedBookingsAsync(DateOnly currentDate);
     }
 }
