@@ -265,5 +265,23 @@ namespace DAL.Repos
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(r => r.Status, BookingModificationRequestStatus.Rejected));
         }
+
+        public Task CompleteApprovedBookingsAsync()
+        {
+            return CompleteApprovedBookingsAsync(DateOnly.FromDateTime(DateTime.UtcNow));
+        }
+
+        public async Task CompleteApprovedBookingsAsync(DateOnly currentDate)
+        {
+            DateTime updatedAt = DateTime.UtcNow;
+
+            await _context.Bookings
+                .Where(b =>
+                    b.Status == BookingStatus.Approved &&
+                    b.EndDate < currentDate)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(b => b.Status, BookingStatus.Completed)
+                    .SetProperty(b => b.UpdatedAt, updatedAt));
+        }
     }
 }
