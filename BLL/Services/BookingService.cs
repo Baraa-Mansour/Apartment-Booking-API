@@ -316,6 +316,16 @@ namespace BLL.Services
             return _bookingRepo.CompleteApprovedBookingsAsync(currentDate);
         }
 
+        public Task RejectOldPendingBookingsAsync()
+        {
+            return RejectOldPendingBookingsAsync(DateOnly.FromDateTime(DateTime.UtcNow));
+        }
+
+        public Task RejectOldPendingBookingsAsync(DateOnly currentDate)
+        {
+            return _bookingRepo.RejectOldPendingBookingsAsync(currentDate);
+        }
+
         static private void ChangeBookingStatus(Booking booking, BookingStatus status)
         {
             booking.Status = status;

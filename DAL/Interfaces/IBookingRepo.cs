@@ -26,5 +26,7 @@ namespace DAL.Interfaces
         public Task RejectPendingModificationRequestsAsync(int bookingId);
         public Task CompleteApprovedBookingsAsync();
         public Task CompleteApprovedBookingsAsync(DateOnly currentDate);
+        public Task RejectOldPendingBookingsAsync();
+        public Task RejectOldPendingBookingsAsync(DateOnly currentDate);
     }
 }

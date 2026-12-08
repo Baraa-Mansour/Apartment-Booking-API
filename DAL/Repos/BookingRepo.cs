@@ -283,5 +283,23 @@ namespace DAL.Repos
                     .SetProperty(b => b.Status, BookingStatus.Completed)
                     .SetProperty(b => b.UpdatedAt, updatedAt));
         }
+
+        public Task RejectOldPendingBookingsAsync()
+        {
+            return RejectOldPendingBookingsAsync(DateOnly.FromDateTime(DateTime.UtcNow));
+        }
+
+        public async Task RejectOldPendingBookingsAsync(DateOnly currentDate)
+        {
+            DateTime updatedAt = DateTime.UtcNow;
+
+            await _context.Bookings
+                .Where(b =>
+                    b.Status == BookingStatus.Pending &&
+                    b.StartDate <= currentDate)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(b => b.Status, BookingStatus.Rejected)
+                    .SetProperty(b => b.UpdatedAt, updatedAt));
+        }
     }
 }
