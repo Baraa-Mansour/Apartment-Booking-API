@@ -1,6 +1,7 @@
 using API.Common;
 using API.ExceptionHandlers;
 using API.Filters;
+using API.Worker;
 using BLL.Interfaces;
 using BLL.Services;
 using Contracts.Configs;
@@ -66,6 +67,7 @@ builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
 
+builder.Services.AddHostedService<BookingLifecycleWorker>();
 builder.Services.AddSingleton(jwtSettings);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
