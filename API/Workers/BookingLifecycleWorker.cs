@@ -41,27 +41,25 @@ namespace API.Worker
         private async Task ExecuteOnceAsync(CancellationToken stoppingToken, IBookingService bookingService,
             DateOnly today)
         {
-            // Execute each task with its own retry logic
-            await Task.WhenAll(
-                RunWithRetry(
-                    () => bookingService.CompleteApprovedBookingsAsync(today),
-                    "CompleteApprovedBookings",
-                    stoppingToken
-                ),
-                RunWithRetry(
-                    () => bookingService.RejectOldPendingBookingsAsync(today),
-                    "RejectOldPendingBookings", stoppingToken
-                ),
-                RunWithRetry(
-                    () => bookingService.RejectOldPendingModificationRequestsAsync(today),
-                    "RejectOldPendingModificationRequests",
-                    stoppingToken
-                ),
-                RunWithRetry(
-                    () => bookingService.RejectModificationRequestsForStartedBookingsAsync(today),
-                    "RejectModificationRequestsForStartedBookings",
-                    stoppingToken
-                )
+
+            await RunWithRetry(
+                () => bookingService.CompleteApprovedBookingsAsync(today),
+                "CompleteApprovedBookings",
+                stoppingToken
+            );
+            await RunWithRetry(
+                () => bookingService.RejectOldPendingBookingsAsync(today),
+                "RejectOldPendingBookings", stoppingToken
+            );
+            await RunWithRetry(
+                () => bookingService.RejectOldPendingModificationRequestsAsync(today),
+                "RejectOldPendingModificationRequests",
+                stoppingToken
+            );
+            await RunWithRetry(
+                () => bookingService.RejectModificationRequestsForStartedBookingsAsync(today),
+                "RejectModificationRequestsForStartedBookings",
+                stoppingToken
             );
         }
 
