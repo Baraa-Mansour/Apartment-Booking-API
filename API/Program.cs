@@ -66,6 +66,7 @@ builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
+builder.Services.AddScoped<INotificationSender, FakeNotificationSender>();
 
 builder.Services.AddHostedService<BookingLifecycleWorker>();
 builder.Services.AddSingleton(jwtSettings);
@@ -137,9 +138,6 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(o =>
 
 builder.Services.AddControllers().AddJsonOptions(o =>
     o.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull);
-
-if(builder.Environment.IsDevelopment())
-    builder.Services.AddScoped<INotificationSender, FakeNotificationSender>();
 
 var app = builder.Build();
 
