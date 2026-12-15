@@ -29,7 +29,8 @@ namespace API.Worker
                     using IServiceScope scope = _scopeFactory.CreateScope();
                     IBookingService bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
 
-                    await this.ExecuteOnceAsync(stoppingToken, bookingService, DateOnly.FromDateTime(now));
+                    // use next here cause now computed before the delay
+                    await this.ExecuteOnceAsync(stoppingToken, bookingService, DateOnly.FromDateTime(next));
                 }
                 catch (Exception ex)
                 {
